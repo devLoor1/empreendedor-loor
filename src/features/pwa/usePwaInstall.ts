@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export type InstallChoice = "accepted" | "dismissed" | "unavailable";
+import type { InstallChoice } from "./installPrompt";
 
 export type PwaInstallContextValue = {
   canPrompt: boolean;

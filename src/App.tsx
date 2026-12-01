@@ -35,6 +35,7 @@ export default function App() {
     <PwaInstallProvider>
       <Routes>
         <Route path="/" element={<RootRedirect />} />
+        <Route path="/instalar" element={<InstallGuidePage />} />
         <Route path="/app-android" element={<InstallGuidePage platform="android" />} />
         <Route path="/app-apple" element={<InstallGuidePage platform="apple" />} />
         <Route path="/auth" element={<AuthPage />} />

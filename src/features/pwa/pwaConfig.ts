@@ -78,6 +78,11 @@ const BRAND_PRESETS: Record<string, BrandPreset> = {
     themeColor: "#0A871F",
     backgroundColor: "#FFFFFF",
   },
+  laguna: {
+    displayName: "Laguna",
+    themeColor: "#116F03",
+    backgroundColor: "#FFFFFF",
+  },
 };
 
 const PRODUCT_DEFAULTS: Record<
@@ -116,8 +121,9 @@ function inferBrandKey(env: PwaEnvironment): string {
   const explicit = value(env.VITE_PWA_BRAND)?.toLowerCase();
   if (explicit && /^[a-z0-9-]+$/.test(explicit)) return explicit;
 
-  const slug = value(env.VITE_PLATFORM_SLUG) ?? value(env.VITE_API_SLUG);
-  return slug?.toLowerCase().includes("finapop") ? "finapop" : "loor";
+  const slug = (value(env.VITE_PLATFORM_SLUG) ?? value(env.VITE_API_SLUG))?.toLowerCase();
+  if (slug === "laguna" || slug === "laguna-homologacao") return "laguna";
+  return slug?.includes("finapop") ? "finapop" : "loor";
 }
 
 function tutorialMedia(webm?: string, mp4?: string, poster?: string): PwaTutorialMedia {

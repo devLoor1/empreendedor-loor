@@ -2,9 +2,25 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Keep the one-use event while the tenant loads and the visitor changes routes.
+      {
+        const signals = window.loorInstallSignals = { pending: null, appInstalled: false };
+        window.addEventListener("beforeinstallprompt", (event) => {
+          if (signals.appInstalled || typeof event.prompt !== "function") return;
+          event.preventDefault();
+          signals.pending = event;
+          window.dispatchEvent(new Event("loor:install-change"));
+        });
+        window.addEventListener("appinstalled", () => {
+          signals.pending = null;
+          signals.appInstalled = true;
+          window.dispatchEvent(new Event("loor:install-change"));
+        });
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Painel do empreendedor Loor" />
-    <meta name="application-name" content="LOOR" />
     <!-- Platform LOOR keeps this title; customer WLs override at runtime. -->
     <title>Loor — Empreendedor</title>
   </head>

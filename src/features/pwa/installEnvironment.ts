@@ -12,12 +12,14 @@ export function detectInstallPlatform(
   navigatorValue: NavigatorWithInstallSignals = navigator as NavigatorWithInstallSignals,
 ): InstallPlatform {
   const userAgent = navigatorValue.userAgent ?? "";
-  const platform = navigatorValue.userAgentData?.platform ?? navigatorValue.platform ?? "";
+  const platform = navigatorValue.platform ?? "";
+  const clientPlatform = navigatorValue.userAgentData?.platform ?? "";
   const appleMobile = /iPad|iPhone|iPod/i.test(userAgent);
-  const ipadDesktopMode = platform === "MacIntel" && navigatorValue.maxTouchPoints > 1;
+  const ipadDesktopMode =
+    (platform === "MacIntel" || /Macintosh/i.test(userAgent)) && navigatorValue.maxTouchPoints > 1;
 
   if (appleMobile || ipadDesktopMode) return "apple";
-  if (/Android/i.test(userAgent) || /Android/i.test(platform)) return "android";
+  if (/Android/i.test(userAgent) || /Android/i.test(clientPlatform || platform)) return "android";
   return "unknown";
 }
 
@@ -36,5 +38,8 @@ export function isAppleSafariContext(
 ): boolean {
   if (detectInstallPlatform(navigatorValue) !== "apple") return false;
   const userAgent = navigatorValue.userAgent ?? "";
-  return /Safari/i.test(userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(userAgent);
+  return (
+    /Version\/[^ ]+.*Safari\//i.test(userAgent) &&
+    !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|FBAN|FBAV|Instagram|GSA\/|Line\//i.test(userAgent)
+  );
 }

@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { InstallAction } from "@/features/pwa/InstallAction";
 import {
   login,
   register,
@@ -102,6 +103,7 @@ export default function AuthPage() {
             </>
           )}
 
+          <InstallAction />
         </Card>
       </main>
     </div>

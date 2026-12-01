@@ -51,6 +51,16 @@ assert.equal(finapopEntrepreneur.shortName, "Finapop Emp.");
 assert.equal(finapopEntrepreneur.id, "/app");
 assert.equal(finapopEntrepreneur.startUrl, "/app");
 
+const laguna = resolvePwaBrandConfig({ VITE_PLATFORM_SLUG: "laguna-homologacao" }, "entrepreneur");
+const lagunaManifest = buildWebAppManifest(laguna);
+assert.equal(lagunaManifest.name, "Laguna Empreendedor");
+assert.equal(lagunaManifest.short_name, "Laguna Emp.");
+assert.equal(lagunaManifest.id, "/app");
+assert.equal(lagunaManifest.start_url, "/app");
+assert.equal(lagunaManifest.scope, "/");
+assert.equal(lagunaManifest.icons[2].src, "/pwa/laguna/icon-512-maskable.png");
+assert.equal(laguna.icons.appleTouchIcon, "/pwa/laguna/apple-touch-icon.png");
+
 const overridden = resolvePwaBrandConfig(
   {
     VITE_PWA_BRAND: "partner",
