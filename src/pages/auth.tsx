@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { InstallPromotionBanner } from "@/features/pwa/InstallPromotionBanner";
+import { InstallGuideLink } from "@/features/pwa/InstallPromotionBanner";
 import {
   login,
   register,
@@ -60,8 +60,8 @@ export default function AuthPage() {
         <div aria-hidden className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-white/10 blur-3xl" />
         <div aria-hidden className="absolute -top-24 -left-16 w-80 h-80 rounded-full bg-white/10 blur-3xl" />
       </aside>
-      <main className="flex items-center justify-center p-6 sm:p-12">
-        <Card className="w-full max-w-md p-8 shadow-[var(--shadow-soft)] border-border/60">
+      <main className="flex min-w-0 items-center justify-center p-4 min-[360px]:p-6 sm:p-12">
+        <Card className="w-full min-w-0 max-w-md p-4 min-[360px]:p-8 shadow-[var(--shadow-soft)] border-border/60">
           <div className="lg:hidden flex items-center gap-2 text-xl font-semibold text-primary mb-6">
             {getAppLogoUrl() ? (
               <img
@@ -80,7 +80,6 @@ export default function AuthPage() {
             )}
           </div>
 
-          <InstallPromotionBanner />
           {view === "tabs" && (
             <>
               <h2 className="text-2xl font-semibold text-foreground">Bem-vindo(a) de volta</h2>
@@ -104,6 +103,7 @@ export default function AuthPage() {
             </>
           )}
 
+          <InstallGuideLink />
         </Card>
       </main>
     </div>

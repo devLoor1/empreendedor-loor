@@ -1,46 +1,48 @@
-export const INSTALL_PROMO_VERSION = "v1";
-export const INSTALL_PROMO_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-
-type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-
+// The first release stored an absolute expiry under this host-specific key.
 export function installPromoStorageKey(hostname: string): string {
-  return `PWA_INSTALL_PROMO:${INSTALL_PROMO_VERSION}:${hostname.toLowerCase()}`;
+  return `PWA_INSTALL_PROMO:v1:${hostname.toLowerCase()}`;
 }
+
+const NEVER_KEY = "pwa:entrepreneur:install-promo:never";
+const VISIT_KEY = "pwa:entrepreneur:install-promo:seen";
+type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
 export function isInstallPromoDismissed(
   storage: StorageLike,
   hostname: string,
   now = Date.now(),
 ): boolean {
-  const key = installPromoStorageKey(hostname);
-
-  try {
-    const dismissedUntil = Number(storage.getItem(key));
-    if (Number.isFinite(dismissedUntil) && dismissedUntil > now) return true;
-    storage.removeItem(key);
-  } catch {
-    // Storage may be blocked; promotion remains available for this session.
-  }
-
-  return false;
+  const legacyExpiry = Number(storage.getItem(installPromoStorageKey(hostname)));
+  return (
+    storage.getItem(NEVER_KEY) === "1" || (Number.isFinite(legacyExpiry) && legacyExpiry > now)
+  );
 }
 
-export function dismissInstallPromo(
-  storage: StorageLike,
-  hostname: string,
-  now = Date.now(),
-): void {
+export function dismissInstallPromo(storage: StorageLike): void {
+  storage.setItem(NEVER_KEY, "1");
+}
+
+let seenInDocument = false;
+
+export function shouldOfferInstallPromo(): boolean {
+  if (seenInDocument) return false;
   try {
-    storage.setItem(installPromoStorageKey(hostname), String(now + INSTALL_PROMO_TTL_MS));
+    if (isInstallPromoDismissed(window.localStorage, window.location.hostname)) return false;
   } catch {
-    // Closing still hides the in-memory banner even when storage is unavailable.
+    // Some browser modes restrict local storage.
+  }
+  try {
+    return window.sessionStorage.getItem(VISIT_KEY) !== "1";
+  } catch {
+    return true;
   }
 }
 
-export function clearInstallPromo(storage: StorageLike, hostname: string): void {
+export function rememberInstallPromoVisit(): void {
+  seenInDocument = true;
   try {
-    storage.removeItem(installPromoStorageKey(hostname));
+    window.sessionStorage.setItem(VISIT_KEY, "1");
   } catch {
-    // Nothing else is required when storage is unavailable.
+    // Keep the in-memory preference throughout SPA navigation.
   }
 }

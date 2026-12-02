@@ -4,6 +4,11 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { androidTutorialPath } from "../src/features/pwa/installTutorials.ts";
 import {
+  dismissInstallPromo,
+  installPromoStorageKey,
+  isInstallPromoDismissed,
+} from "../src/features/pwa/promoStorage.ts";
+import {
   getInstallStatus,
   promptInstall,
   subscribeToInstallStatus,
@@ -14,6 +19,35 @@ import {
 } from "../src/features/pwa/installEnvironment.ts";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+test("desktop touchscreens remain desktop even when Chrome offers installation", () => {
+  for (const platform of ["MacIntel", "Win32"]) {
+    const ua = platform === "MacIntel" ? "Macintosh" : "Windows NT";
+    const nav = {
+      userAgent: `Mozilla/5.0 (${ua}) AppleWebKit/537.36 Chrome/140.0 Safari/537.36`,
+      platform,
+      maxTouchPoints: 10,
+    };
+    const host = browser(nav);
+    offer(host, async () => {});
+    assert.equal(getInstallStatus(host), "ready");
+    assert.equal(detectInstallPlatform(nav), "unknown");
+  }
+});
+
+test("a legacy expiry is read without extension; only explicit dismissal persists indefinitely", () => {
+  const values = new Map();
+  const storage = { getItem: (k) => values.get(k) ?? null, setItem: (k, v) => values.set(k, v) };
+  const host = "homolog.empresa.loor.vc";
+  const oldKey = installPromoStorageKey(host);
+  storage.setItem(oldKey, "500");
+  assert.equal(isInstallPromoDismissed(storage, host, 499), true);
+  assert.equal(isInstallPromoDismissed(storage, host, 500), false);
+  assert.deepEqual([...values], [[oldKey, "500"]]);
+  dismissInstallPromo(storage);
+  assert.equal(isInstallPromoDismissed(storage, host, 9999999999999), true);
+  assert.equal(values.get(oldKey), "500");
+});
 
 test("manual Android defaults to its browser and an actionable offer starts at the site button", () => {
   assert.equal(androidTutorialPath("Android Chrome/132", true), 0);

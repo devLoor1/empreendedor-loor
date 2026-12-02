@@ -18,6 +18,7 @@ import ToolsPage from "@/pages/ferramentas";
 import ToolsKanbanPage from "@/pages/ferramentas-kanban";
 import ToolsPitchDeckPage from "@/pages/ferramentas-pitch-deck";
 import { ForumPage } from "@/pages/forum";
+import { InstallPromotionBanner } from "@/features/pwa/InstallPromotionBanner";
 import { InstallGuidePage } from "@/features/pwa/InstallGuidePage";
 import { PwaInstallProvider } from "@/features/pwa/PwaInstallProvider";
 
@@ -33,6 +34,7 @@ function RootRedirect() {
 export default function App() {
   return (
     <PwaInstallProvider>
+      <InstallPromotionBanner />
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/instalar" element={<InstallGuidePage />} />

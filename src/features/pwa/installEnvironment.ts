@@ -16,7 +16,10 @@ export function detectInstallPlatform(
   const clientPlatform = navigatorValue.userAgentData?.platform ?? "";
   const appleMobile = /iPad|iPhone|iPod/i.test(userAgent);
   const ipadDesktopMode =
-    (platform === "MacIntel" || /Macintosh/i.test(userAgent)) && navigatorValue.maxTouchPoints > 1;
+    (platform === "MacIntel" || /Macintosh/i.test(userAgent)) &&
+    navigatorValue.maxTouchPoints > 1 &&
+    /Safari\//i.test(userAgent) &&
+    !/(?:Chrome|Chromium|Firefox|Edg|OPR)\//i.test(userAgent);
 
   if (appleMobile || ipadDesktopMode) return "apple";
   if (/Android/i.test(userAgent) || /Android/i.test(clientPlatform || platform)) return "android";

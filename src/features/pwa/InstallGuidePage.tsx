@@ -171,9 +171,7 @@ export function InstallGuidePage({ platform }: { platform?: TutorialPlatform }) 
                 ? "Aprenda a abrir o aplicativo pela tela inicial."
                 : "Escolha o tutorial de instalação para seu celular ou tablet."}
             </p>
-            {detected !== "apple" && (canPrompt || selected === "android") && (
-              <InstallAction inGuide />
-            )}
+            {detected !== "apple" && (canPrompt || selected === "android") && <InstallAction />}
             {selected === "apple" && (
               <p className="text-sm font-medium">
                 No Safari, use Compartilhar → Adicionar à Tela de Início.

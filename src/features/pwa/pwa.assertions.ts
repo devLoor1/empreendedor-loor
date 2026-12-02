@@ -88,7 +88,7 @@ const storage = {
   removeItem: (key: string) => values.delete(key),
 };
 const now = 1_000;
-dismissInstallPromo(storage, "loor.vc", now);
+storage.setItem(installPromoStorageKey("loor.vc"), String(now + 30 * 24 * 60 * 60 * 1000));
 assert.equal(isInstallPromoDismissed(storage, "loor.vc", now + 1), true);
 assert.equal(isInstallPromoDismissed(storage, "finapop.investidor.loor.vc", now + 1), false);
 assert.notEqual(
@@ -96,6 +96,9 @@ assert.notEqual(
   installPromoStorageKey("finapop.investidor.loor.vc"),
 );
 assert.equal(isInstallPromoDismissed(storage, "loor.vc", now + 31 * 24 * 60 * 60 * 1000), false);
+
+dismissInstallPromo(storage);
+assert.equal(isInstallPromoDismissed(storage, "loor.vc", now + 365 * 24 * 60 * 60 * 1000), true);
 
 const android = {
   userAgent: "Mozilla/5.0 (Linux; Android 15)",
