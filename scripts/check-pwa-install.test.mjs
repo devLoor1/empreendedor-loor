@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
+import { androidTutorialPath } from "../src/features/pwa/installTutorials.ts";
 import {
   getInstallStatus,
   promptInstall,
@@ -13,6 +14,13 @@ import {
 } from "../src/features/pwa/installEnvironment.ts";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+test("manual Android defaults to its browser and an actionable offer starts at the site button", () => {
+  assert.equal(androidTutorialPath("Android Chrome/132", true), 0);
+  assert.equal(androidTutorialPath("Android Chrome/132", false), 1);
+  assert.equal(androidTutorialPath("Android Firefox/140", false), 2);
+  assert.equal(androidTutorialPath("Android; wv) Chrome/132", false), 3);
+});
 const captureScript = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(([, code]) =>
   code.includes("beforeinstallprompt"),
 )?.[1];
@@ -104,7 +112,7 @@ test("appinstalled clears the event and standalone suppresses installation on en
   media.matches = true;
   media.dispatchEvent(new Event("change"));
   host.dispatchEvent(new Event("pageshow"));
-  assert.equal(getInstallStatus(host), "installed");
+  assert.equal(getInstallStatus(host), "standalone");
   assert.equal(await promptInstall(host), "unavailable");
   host.dispatchEvent(new Event("appinstalled"));
   media.matches = false;
@@ -134,7 +142,7 @@ test("iPhone, desktop-mode iPad and standalone iOS cannot invoke a native prompt
     assert.equal(await promptInstall(host), "unavailable");
     assert.equal(calls, 0);
     nav.standalone = true;
-    assert.equal(getInstallStatus(host), "installed");
+    assert.equal(getInstallStatus(host), "standalone");
   }
   assert.equal(
     isAppleSafariContext({ userAgent: "iPhone Version/18.0 Safari/605.1 Instagram" }),

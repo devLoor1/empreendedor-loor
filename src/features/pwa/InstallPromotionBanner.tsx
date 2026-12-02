@@ -1,63 +1,53 @@
 import { Download, X } from "lucide-react";
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { InstallAction } from "./InstallAction";
 import { detectInstallPlatform } from "./installEnvironment";
-import { usePwaInstall } from "./usePwaInstall";
 import { dismissInstallPromo, isInstallPromoDismissed } from "./promoStorage";
-import { runtimePwaConfig } from "./runtimePwaConfig";
-
-const INSTALL_ROUTES = new Set(["/app-android", "/app-apple"]);
+import { usePwaInstall } from "./usePwaInstall";
 
 export function InstallPromotionBanner() {
-  const location = useLocation();
-  const { installed } = usePwaInstall();
-  const platform = detectInstallPlatform();
-  const [dismissed, setDismissed] = useState(() =>
-    isInstallPromoDismissed(window.localStorage, window.location.hostname),
-  );
-
-  if (installed || dismissed || platform === "unknown" || INSTALL_ROUTES.has(location.pathname)) {
-    return null;
+  const { installed, canPrompt } = usePwaInstall();
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return isInstallPromoDismissed(window.localStorage, window.location.hostname);
+    } catch {
+      return false;
+    }
+  });
+  if (installed || dismissed || (detectInstallPlatform() === "unknown" && !canPrompt)) {
+    return (
+      <Link
+        to="/instalar"
+        className="my-2 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4"
+      >
+        <Download size={16} aria-hidden="true" /> Ver como instalar
+      </Link>
+    );
   }
-
-  const tutorialPath = platform === "apple" ? "/app-apple" : "/app-android";
-
-  const handleDismiss = () => {
-    dismissInstallPromo(window.localStorage, window.location.hostname);
+  function close() {
+    try {
+      dismissInstallPromo(window.localStorage, window.location.hostname);
+    } catch {
+      // Storage access can be blocked before a Storage object is returned.
+    }
     setDismissed(true);
-  };
-
+  }
   return (
     <aside
-      aria-label="Instalar aplicativo"
-      className="fixed inset-x-3 bottom-3 z-[100] mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-border bg-background/95 p-3 shadow-2xl backdrop-blur sm:bottom-5 sm:p-4"
+      aria-label="Convite de instalação"
+      className="relative my-3 max-w-md rounded-xl border border-border bg-muted/40 px-4 py-3"
     >
-      <div
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-        style={{ backgroundColor: runtimePwaConfig.themeColor }}
-      >
-        <Download className="h-5 w-5" aria-hidden="true" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">
-          Baixe o aplicativo da {runtimePwaConfig.brandName} para o seu celular.
-        </p>
-        <Link
-          to={tutorialPath}
-          className="mt-1 inline-flex text-sm font-medium underline underline-offset-4"
-          style={{ color: runtimePwaConfig.themeColor }}
-        >
-          Ver como instalar
-        </Link>
-      </div>
+      <p className="pr-9 text-sm font-semibold">Adicione o Empreendedor à tela inicial</p>
       <button
         type="button"
-        onClick={handleDismiss}
-        aria-label="Fechar promoção de instalação"
-        className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        onClick={close}
+        aria-label="Fechar convite de instalação"
+        className="absolute right-1 top-1 inline-flex size-10 items-center justify-center rounded-full hover:bg-muted focus-visible:outline"
       >
-        <X className="h-4 w-4" aria-hidden="true" />
+        <X size={17} aria-hidden="true" />
       </button>
+      <InstallAction />
     </aside>
   );
 }

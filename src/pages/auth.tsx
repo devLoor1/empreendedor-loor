@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { InstallAction } from "@/features/pwa/InstallAction";
+import { InstallPromotionBanner } from "@/features/pwa/InstallPromotionBanner";
 import {
   login,
   register,
@@ -80,6 +80,7 @@ export default function AuthPage() {
             )}
           </div>
 
+          <InstallPromotionBanner />
           {view === "tabs" && (
             <>
               <h2 className="text-2xl font-semibold text-foreground">Bem-vindo(a) de volta</h2>
@@ -103,7 +104,6 @@ export default function AuthPage() {
             </>
           )}
 
-          <InstallAction />
         </Card>
       </main>
     </div>

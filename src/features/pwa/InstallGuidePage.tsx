@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { runtimePwaConfig } from "./runtimePwaConfig";
 import { InstallAction } from "./InstallAction";
 import { detectInstallPlatform, isAppleSafariContext } from "./installEnvironment";
-import { installTutorials, type TutorialPlatform } from "./installTutorials";
+import { androidTutorialPath, installTutorials, type TutorialPlatform } from "./installTutorials";
 import { usePwaInstall } from "./usePwaInstall";
 
 const paths = { android: "/app-android", apple: "/app-apple" };
@@ -77,10 +77,67 @@ function TutorialPlayer({ platform }: { platform: TutorialPlatform }) {
   );
 }
 
+function IllustratedSteps({ platform }: { platform: TutorialPlatform }) {
+  const { canPrompt } = usePwaInstall();
+  const [selectedPath, setSelectedPath] = useState(() =>
+    androidTutorialPath(navigator.userAgent, canPrompt),
+  );
+  const tutorial = installTutorials[platform];
+  const steps =
+    platform === "apple"
+      ? tutorial.chapters.flatMap((chapter) => chapter.steps)
+      : tutorial.chapters[selectedPath].steps;
+
+  return (
+    <section aria-label="Passo a passo" className="min-w-0">
+      {platform === "android" ? (
+        <label className="block space-y-2">
+          <span className="text-base font-semibold">Como deseja instalar?</span>
+          <select
+            value={selectedPath}
+            onChange={(e) => setSelectedPath(Number(e.target.value))}
+            className="block min-h-11 w-full rounded-lg border border-input bg-background px-3 text-sm"
+          >
+            {tutorial.chapters.map((chapter, index) => (
+              <option key={chapter.start} value={index}>
+                {chapter.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <h2 className="text-lg font-semibold">Pelo Safari</h2>
+      )}
+      <ol className="mt-4 space-y-3">
+        {steps.map((step, index) => (
+          <li key={step.image} className="rounded-xl border border-border bg-card p-3">
+            <div className="flex items-start gap-2.5">
+              <span
+                aria-hidden="true"
+                className="inline-grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold"
+              >
+                {index + 1}
+              </span>
+              <p className="min-w-0 text-sm leading-relaxed">{step.instruction}</p>
+            </div>
+            <img
+              className="mt-2.5 block h-auto max-h-40 w-full max-w-md rounded-md object-contain object-left"
+              width={480}
+              height={180}
+              src={import.meta.env.BASE_URL + "pwa/tutorials/steps/" + step.image + ".webp"}
+              alt={step.alt}
+            />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export function InstallGuidePage({ platform }: { platform?: TutorialPlatform }) {
   const detected = detectInstallPlatform();
   const selected = platform ?? (detected === "unknown" ? undefined : detected);
-  const { installed } = usePwaInstall();
+  const { installed, standalone, canPrompt } = usePwaInstall();
   const tutorial = selected && installTutorials[selected];
   const title = tutorial ? "Instalação no " + tutorial.title : "Escolha seu dispositivo";
   useEffect(() => {
@@ -103,7 +160,9 @@ export function InstallGuidePage({ platform }: { platform?: TutorialPlatform }) 
         <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
         {installed ? (
           <p role="status" className="mt-3">
-            O aplicativo já está instalado ou aberto em uma janela própria.
+            {standalone
+              ? "Você já está usando o aplicativo em uma janela própria."
+              : "O navegador confirmou a instalação. Abra o aplicativo pelo ícone na tela inicial."}
           </p>
         ) : (
           <>
@@ -112,7 +171,14 @@ export function InstallGuidePage({ platform }: { platform?: TutorialPlatform }) 
                 ? "Aprenda a abrir o aplicativo pela tela inicial."
                 : "Escolha o tutorial de instalação para seu celular ou tablet."}
             </p>
-            {detected !== "apple" && selected !== "apple" && <InstallAction inGuide />}
+            {detected !== "apple" && (canPrompt || selected === "android") && (
+              <InstallAction inGuide />
+            )}
+            {selected === "apple" && (
+              <p className="text-sm font-medium">
+                No Safari, use Compartilhar → Adicionar à Tela de Início.
+              </p>
+            )}
           </>
         )}
         <nav aria-label="Escolher tutorial" className="my-5 flex flex-wrap gap-2">
@@ -134,22 +200,9 @@ export function InstallGuidePage({ platform }: { platform?: TutorialPlatform }) 
           </p>
         )}
         {tutorial && selected && (
-          <div className="mt-6 grid items-start gap-7 md:grid-cols-[minmax(0,22rem)_1fr] md:gap-10">
+          <div className="mt-6 grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-10">
+            <IllustratedSteps key={selected + "-steps"} platform={selected} />
             <TutorialPlayer key={selected} platform={selected} />
-            <section aria-label="Passo a passo" className="space-y-6">
-              {tutorial.chapters.map(({ label, steps }) => (
-                <section key={label}>
-                  <h2 className="text-xl font-semibold">{label}</h2>
-                  <ol className="mt-2 list-decimal space-y-2 pl-5 leading-relaxed">
-                    {steps.map((step) => (
-                      <li key={step} className="pl-1">
-                        {step}
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              ))}
-            </section>
           </div>
         )}
       </div>

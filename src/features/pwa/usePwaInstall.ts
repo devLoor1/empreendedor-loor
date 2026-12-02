@@ -5,6 +5,7 @@ import type { InstallChoice } from "./installPrompt";
 export type PwaInstallContextValue = {
   canPrompt: boolean;
   installed: boolean;
+  standalone: boolean;
   promptInstall: () => Promise<InstallChoice>;
 };
 

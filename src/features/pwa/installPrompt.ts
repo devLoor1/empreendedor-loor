@@ -21,7 +21,8 @@ export type InstallChoice = NativeChoice["outcome"] | "unavailable" | "error";
 
 export function getInstallStatus(host: Window = window) {
   const signals = host.loorInstallSignals;
-  if (signals?.appInstalled || isStandaloneDisplayMode(host, host.navigator)) return "installed";
+  if (isStandaloneDisplayMode(host, host.navigator)) return "standalone";
+  if (signals?.appInstalled) return "installed";
   if (signals?.pending && !signals.prompting && detectInstallPlatform(host.navigator) !== "apple")
     return "ready";
   return "manual";

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { getAppLogoUrl, getRuntimeBrandName, appLogoAlt } from "@/config/brand";
 import { EntrepreneurAvatar } from "@/components/entrepreneur-avatar";
-import { InstallAction } from "@/features/pwa/InstallAction";
+import { InstallPromotionBanner } from "@/features/pwa/InstallPromotionBanner";
 
 const nav = [
   { to: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -133,8 +133,8 @@ export function AppShell() {
           })}
         </nav>
         <main className="flex-1 overflow-x-hidden p-5 sm:p-6 md:p-10">
+          <InstallPromotionBanner />
           <Outlet />
-          <InstallAction />
         </main>
       </div>
     </div>

@@ -17,7 +17,12 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   }, [status]);
 
   const contextValue = useMemo(
-    () => ({ canPrompt: status === "ready", installed: status === "installed", promptInstall }),
+    () => ({
+      canPrompt: status === "ready",
+      installed: status === "installed" || status === "standalone",
+      standalone: status === "standalone",
+      promptInstall,
+    }),
     [status],
   );
 

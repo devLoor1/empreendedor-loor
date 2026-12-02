@@ -6,9 +6,10 @@ import { usePwaInstall } from "./usePwaInstall";
 export function InstallAction({ inGuide = false }: { inGuide?: boolean }) {
   const { canPrompt, installed, promptInstall } = usePwaInstall();
   const [feedback, setFeedback] = useState("");
-  if (installed || (inGuide && !canPrompt && !feedback)) return null;
+  if (installed && inGuide) return null;
 
   async function handleInstall() {
+    setFeedback("");
     const outcome = await promptInstall();
     setFeedback(
       {
@@ -28,9 +29,10 @@ export function InstallAction({ inGuide = false }: { inGuide?: boolean }) {
           onClick={handleInstall}
           className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <Download size={17} aria-hidden="true" /> Instalar aplicativo
+          <Download size={17} aria-hidden="true" /> Instalar
         </button>
       )}
+      {inGuide && !canPrompt && <p>Para instalar pelo menu do navegador, siga os passos abaixo.</p>}
       {!inGuide && (
         <Link
           to="/instalar"
@@ -40,7 +42,7 @@ export function InstallAction({ inGuide = false }: { inGuide?: boolean }) {
           Ver como instalar
         </Link>
       )}
-      {feedback && (
+      {feedback && !canPrompt && (
         <p role="status" className="basis-full text-sm text-muted-foreground">
           {feedback}
         </p>
